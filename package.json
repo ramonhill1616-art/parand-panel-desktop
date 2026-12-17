@@ -1,0 +1,55 @@
+{
+  "name": "parand-panel-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Parand Panel: Windows desktop app for the Parand Food admin panel (order alerts, tray icon, auto-start)",
+  "author": "Parand Food",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ir.parandfood.panel",
+    "productName": "Parand Panel",
+    "copyright": "Parand Food",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "setup.html",
+      "offline.html",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "shortcutName": "Parand Panel",
+      "artifactName": "ParandPanel-Setup.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

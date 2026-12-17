@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- مسیر: desktop/offline.html — وقتی سایت باز نمی‌شود؛ برنامه هر ۱۵ ثانیه خودش دوباره امتحان می‌کند -->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اتصال برقرار نیست</title>
+<style>
+  :root { color-scheme: light; --brand: #156108; --brand-dark: #0c5006; --accent: #fd6702; --ink: #1d2a17; --line: #e3ebd9; --soft: #f6f9f1; --danger: #b42318; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; padding: 24px; background: var(--soft); color: var(--ink); font: 16px/1.9 "Segoe UI", Tahoma, sans-serif; }
+  main { width: min(100%, 460px); padding: 28px 24px; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 30px rgba(21, 97, 8, 0.08); }
+  h1 { margin: 0 0 6px; font-size: 22px; color: var(--brand); }
+  p { margin: 0 0 16px; color: rgba(29, 42, 23, 0.75); }
+  button { width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  button:hover { background: var(--brand-dark); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  button:focus-visible, input:focus-visible { outline: 3px solid rgba(40, 120, 10, 0.4); outline-offset: 2px; }
+  main { text-align: center; }
+  h1 { color: var(--accent-dark, #c2410c); }
+  .url, .reason { direction: ltr; unicode-bidi: plaintext; word-break: break-all; font-size: 14px; }
+  .url { margin: 0 0 4px; font-weight: 700; color: var(--ink); }
+  .reason { margin: 0 0 20px; color: rgba(29, 42, 23, 0.6); }
+</style>
+</head>
+<body>
+<main>
+  <h1>به سایت وصل نمی‌شوم</h1>
+  <p>اینترنت را بررسی کنید. برنامه هر ۱۵ ثانیه خودش دوباره امتحان می‌کند و به‌محض وصل شدن، پنل باز می‌شود.</p>
+  <p id="url" class="url"></p>
+  <p id="reason" class="reason"></p>
+  <button id="retry" type="button">تلاش دوباره همین حالا</button>
+</main>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  document.getElementById('url').textContent = params.get('url') || '';
+  document.getElementById('reason').textContent = params.get('reason') || '';
+  document.getElementById('retry').addEventListener('click', () => {
+    if (window.parandSetup) window.parandSetup.retry();
+  });
+})();
+</script>
+</body>
+</html>

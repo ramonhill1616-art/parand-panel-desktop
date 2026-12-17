@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- مسیر: desktop/setup.html — صفحه‌ی اولین اجرا: آدرس سایت را می‌پرسد (فقط محلی؛ هیچ چیزی از اینترنت نمی‌خواند) -->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اتصال به سایت</title>
+<style>
+  :root { color-scheme: light; --brand: #156108; --brand-dark: #0c5006; --accent: #fd6702; --ink: #1d2a17; --line: #e3ebd9; --soft: #f6f9f1; --danger: #b42318; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; padding: 24px; background: var(--soft); color: var(--ink); font: 16px/1.9 "Segoe UI", Tahoma, sans-serif; }
+  main { width: min(100%, 460px); padding: 28px 24px; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 30px rgba(21, 97, 8, 0.08); }
+  h1 { margin: 0 0 6px; font-size: 22px; color: var(--brand); }
+  p { margin: 0 0 16px; color: rgba(29, 42, 23, 0.75); }
+  button { width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  button:hover { background: var(--brand-dark); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  button:focus-visible, input:focus-visible { outline: 3px solid rgba(40, 120, 10, 0.4); outline-offset: 2px; }
+  label { display: block; margin-bottom: 6px; font-weight: 700; }
+  input[type="text"] { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #b9c9a8; border-radius: 12px; font: inherit; direction: ltr; text-align: left; }
+  .check { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-weight: 500; }
+  .check input { width: 20px; height: 20px; flex: none; accent-color: var(--brand); }
+  .msg { min-height: 28px; margin: 14px 0 0; font-weight: 700; color: var(--danger); }
+</style>
+</head>
+<body>
+<main>
+  <h1>پنل پرند را به سایتتان وصل کنید</h1>
+  <p>آدرس سایت خودتان را یک بار وارد کنید؛ برنامه آن را یادش می‌ماند و هر بار پنل را باز می‌کند.</p>
+  <form id="form" novalidate>
+    <label for="url">آدرس سایت</label>
+    <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.ir" autofocus>
+    <label class="check" for="auto"><input id="auto" type="checkbox" checked><span>با روشن شدن ویندوز، برنامه خودکار شروع شود (در سینی سیستم)</span></label>
+    <button id="go" type="submit">ادامه</button>
+    <p id="msg" class="msg" role="alert" aria-live="polite"></p>
+  </form>
+</main>
+<script>
+(async () => {
+  const api = window.parandSetup;
+  const form = document.getElementById('form');
+  const url = document.getElementById('url');
+  const auto = document.getElementById('auto');
+  const go = document.getElementById('go');
+  const msg = document.getElementById('msg');
+  if (!api) {
+    msg.textContent = 'برنامه درست بارگذاری نشده است؛ آن را ببندید و دوباره باز کنید.';
+    go.disabled = true;
+    return;
+  }
+  const saved = await api.getConfig().catch(() => null);
+  if (saved) {
+    url.value = saved.siteUrl || '';
+    auto.checked = saved.autoStart !== false;
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    msg.textContent = '';
+    go.disabled = true;
+    go.textContent = 'در حال بررسی…';
+    try {
+      const result = await api.saveConfig({ siteUrl: url.value, autoStart: auto.checked });
+      if (result && result.ok) {
+        go.textContent = 'وصل شد؛ در حال باز کردن پنل…';
+        return;
+      }
+      msg.textContent = (result && result.message) || 'ذخیره نشد؛ دوباره تلاش کنید.';
+    } catch (error) {
+      msg.textContent = 'خطای ناشناخته؛ دوباره تلاش کنید.';
+    }
+    go.disabled = false;
+    go.textContent = 'ادامه';
+  });
+})();
+</script>
+</body>
+</html>

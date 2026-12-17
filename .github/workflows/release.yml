@@ -1,0 +1,46 @@
+# مسیر: desktop/.github/workflows/release.yml
+# با زدن یک تگ مثل v1.0.0 روی GitHub، فایل نصب ویندوز (ParandPanel-Setup.exe) ساخته و در Releases گذاشته می‌شود.
+# ساخت روی سرور ویندوزی GitHub انجام می‌شود؛ نیازی به نصب چیزی روی کامپیوتر بهادر نیست.
+name: Build Windows installer
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Check icons
+        shell: pwsh
+        run: |
+          foreach ($file in @("build/icon.png", "assets/icon-192.png")) {
+            if (-not (Test-Path $file)) { throw "File not found: $file. Copy the icons first (see the guide)." }
+          }
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build installer
+        run: npm run dist
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/ParandPanel-Setup.exe" \
+            --title "Parand Panel $GITHUB_REF_NAME" \
+            --notes "Windows installer for the Parand Food admin panel. Download ParandPanel-Setup.exe and run it."
